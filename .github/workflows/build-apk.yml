@@ -1,21 +1,15 @@
-name: Build SysGuard APK
+name: Criar APK do SysGuard
 
 on:
   workflow_dispatch:
   push:
-    branches: [ "main" ]
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Extract Android project
-        run: |
-          unzip -o SysGuard_project_upload.zip
-          cd SysGuard_Android_Project
 
       - name: Set up JDK
         uses: actions/setup-java@v4
@@ -26,7 +20,28 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build debug APK
+      - name: Extrair projeto
+        run: unzip -o SysGuard_project_upload.zip
+
+      - name: Corrigir compatibilidade Java e Kotlin
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("SysGuard_Android_Project/app/build.gradle")
+          s = p.read_text()
+          s = s.replace("android {", """android {
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+          """, 1)
+          p.write_text(s)
+          PY
+
+      - name: Build APK
         working-directory: SysGuard_Android_Project
         run: gradle assembleDebug
 
