@@ -1,3 +1,4 @@
+
 name: Criar APK do SysGuard
 
 on:
@@ -21,7 +22,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Extrair projeto corrigido
-        run: unzip -o SysGuard_corrigido.zip
+        run: unzip -o SysGuard_final.zip
 
       - name: Localizar projeto
         run: find . -name settings.gradle
