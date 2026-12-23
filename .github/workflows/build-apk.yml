@@ -20,33 +20,20 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Extrair projeto
-        run: unzip -o SysGuard_project_upload.zip
+      - name: Extrair projeto corrigido
+        run: unzip -o SysGuard_corrigido.zip
 
-      - name: Corrigir compatibilidade Java e Kotlin
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("SysGuard_Android_Project/app/build.gradle")
-          s = p.read_text()
-          s = s.replace("android {", """android {
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
-              kotlinOptions {
-                  jvmTarget = '17'
-              }
-          """, 1)
-          p.write_text(s)
-          PY
+      - name: Localizar projeto
+        run: find . -name settings.gradle
 
       - name: Build APK
-        working-directory: SysGuard_Android_Project
-        run: gradle assembleDebug
+        run: |
+          PROJECT_DIR=$(dirname "$(find . -name settings.gradle | head -n 1)")
+          gradle -p "$PROJECT_DIR" assembleDebug
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: sysguard-debug-apk
-          path: SysGuard_Android_Project/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
